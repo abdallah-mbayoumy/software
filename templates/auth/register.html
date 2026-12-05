@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — Kinetic</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+  <div class="auth-card">
+    <h2 style="margin-bottom:6px;">Create Account</h2>
+    <p style="font-size:13px; color:#64748B; margin-bottom:20px;">Start tracking meals, workouts, and goals.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" class="form-control" placeholder="Alex Morgan" required>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" class="form-control" placeholder="you@zewailcity.edu.eg" required>
+      </div>
+      <div class="form-group">
+        <label>Password (min 6 characters)</label>
+        <input type="password" name="password" class="form-control" minlength="6" required>
+      </div>
+      <button type="submit" class="btn btn-dark" style="width:100%; justify-content:center; padding:11px;">Create Account</button>
+    </form>
+
+    <p style="margin-top:16px; font-size:12.5px; color:#64748B; text-align:center;">
+      Already registered? <a href="{{ url_for('auth.login') }}" style="color:#0891B2; font-weight:600;">Log In</a>
+    </p>
+  </div>
+</body>
+</html>
