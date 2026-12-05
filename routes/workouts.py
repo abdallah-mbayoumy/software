@@ -1,3 +1,5 @@
+"""Workouts controller: session logging, volume calculation, and workout history."""
+
 from datetime import date
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from models import db, Exercise, Workout, WorkoutEntry
