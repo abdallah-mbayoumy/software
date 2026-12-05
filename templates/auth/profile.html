@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; Goals — Kinetic{% endblock %}
+{% block heading %}Profile &amp; Goals{% endblock %}
+
+{% block content %}
+<div class="grid-even">
+  <div class="card">
+    <div class="card-title">
+      <span>Personal Metrics</span>
+      {% if bmi %}<span class="badge badge-cyan">BMI: {{ bmi }}</span>{% endif %}
+    </div>
+    <form method="POST">
+      <input type="hidden" name="form_type" value="profile">
+      <div class="form-group">
+        <label>Display Name</label>
+        <input type="text" name="name" class="form-control" value="{{ user.name }}" required>
+      </div>
+      <div class="grid-even" style="gap:12px; margin-bottom:0;">
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" name="age" class="form-control" value="{{ user.age or '' }}" min="12" max="110">
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select name="gender" class="form-control">
+            <option value="">Select...</option>
+            <option value="Male" {% if user.gender == 'Male' %}selected{% endif %}>Male</option>
+            <option value="Female" {% if user.gender == 'Female' %}selected{% endif %}>Female</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-even" style="gap:12px; margin-bottom:10px;">
+        <div class="form-group">
+          <label>Height (cm)</label>
+          <input type="number" step="0.1" name="height_cm" class="form-control" value="{{ user.height_cm or '' }}">
+        </div>
+        <div class="form-group">
+          <label>Weight (kg)</label>
+          <input type="number" step="0.1" name="weight_kg" class="form-control" value="{{ user.weight_kg or '' }}">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-dark">Save Profile &amp; Recalculate BMI</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>Daily &amp; Weekly Goals</span></div>
+    <form method="POST">
+      <input type="hidden" name="form_type" value="goals">
+      <div class="form-group">
+        <label>Daily Calorie Target (500–10,000 kcal)</label>
+        <input type="number" name="target_calories" class="form-control" value="{{ goal.target_calories if goal else 2200 }}" min="500" max="10000" required>
+      </div>
+      <div class="form-group">
+        <label>Target Weight (kg)</label>
+        <input type="number" step="0.1" name="target_weight" class="form-control" value="{{ goal.target_weight if goal and goal.target_weight else '' }}">
+      </div>
+      <div class="form-group">
+        <label>Weekly Workout Target</label>
+        <input type="number" name="weekly_workouts" class="form-control" value="{{ goal.weekly_workouts if goal else 4 }}" min="1" max="14" required>
+      </div>
+      <button type="submit" class="btn btn-cyan">Save Goals</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
