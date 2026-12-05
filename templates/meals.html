@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Meals &amp; Nutrition — Kinetic{% endblock %}
+{% block heading %}Meals &amp; Nutrition{% endblock %}
+
+{% block content %}
+{% if over_budget %}
+<div class="alert alert-danger">
+  <div>
+    <strong>Daily target exceeded by {{ excess_kcal }} kcal</strong><br>
+    You've logged {{ total_today }} of your {{ target_calories }} kcal budget.
+  </div>
+  <a href="{{ url_for('auth.profile') }}" class="btn btn-outline">Adjust target</a>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <!-- Log Food Card -->
+  <div class="card">
+    <div class="card-title"><span>Add Food to Meal</span></div>
+
+    <form method="GET" style="display:flex; gap:8px; margin-bottom:16px;">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search food catalog (e.g. chicken, rice, egg)...">
+      <button type="submit" class="btn btn-outline">Search</button>
+    </form>
+
+    <form method="POST">
+      <div class="grid-even" style="gap:12px; margin-bottom:0;">
+        <div class="form-group">
+          <label>Meal Type</label>
+          <select name="meal_type" class="form-control" required>
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch" selected>Lunch</option>
+            <option value="Dinner">Dinner</option>
+            <option value="Snack">Snack</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Portion (grams)</label>
+          <input type="number" step="1" min="1" name="quantity_grams" class="form-control" value="150" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Select Food Item ({{ foods|length }} matches)</label>
+        <select name="food_item_id" class="form-control" required>
+          {% for f in foods %}
+            <option value="{{ f.id }}">{{ f.name }} — {{ f.calories_per_100g }} kcal / 100g ({{ f.protein_per_100g }}g protein)</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-cyan">+ Add to Meal</button>
+    </form>
+
+    <hr style="border:none; border-top:1px solid #F1F5F9; margin:20px 0;">
+    <div class="card-title"><span>Today's Logged Items</span></div>
+    <table>
+      <thead>
+        <tr><th>Meal</th><th>Food</th><th>Portion</th><th>Calories</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for meal in todays_meals %}
+          {% for item in meal.items %}
+          <tr>
+            <td><span class="badge badge-gray">{{ meal.meal_type }}</span></td>
+            <td><strong>{{ item.food_item.name }}</strong></td>
+            <td>{{ item.quantity_grams|int }} g</td>
+            <td><strong>{{ item.computed_calories }} kcal</strong></td>
+            <td>
+              <form method="POST" action="{{ url_for('meals.delete_item', item_id=item.id) }}">
+                <button type="submit" class="btn-danger-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Today's Total Summary -->
+  <div class="card">
+    <div class="card-title"><span>Today's total</span></div>
+    <div style="font-size:28px; font-weight:800; color:{% if over_budget %}#DC2626{% else %}#0F172A{% endif %};">
+      {{ total_today }} <span style="font-size:14px; font-weight:500; color:#64748B;">/ {{ target_calories }} kcal</span>
+    </div>
+    {% set m_pct = ((total_today / target_calories) * 100) | int if target_calories > 0 else 0 %}
+    <div class="progress-track">
+      <div class="progress-fill {% if over_budget %}danger{% endif %}" style="width: {{ [m_pct, 100]|min }}%;"></div>
+    </div>
+    <p style="font-size:12px; color:#64748B; margin-bottom:18px;">{{ m_pct }}% of daily budget</p>
+
+    {% for mtype, kcal in meal_totals.items() %}
+    <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #F1F5F9; font-size:13.5px;">
+      <span style="color:#475569;">{{ mtype }}</span>
+      <strong>{{ kcal }} kcal</strong>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
