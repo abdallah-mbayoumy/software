@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚡ Kinetic — Smart Health & Fitness Tracker
+#  Kinetic — Smart Health & Fitness Tracker
 
 **CSAI 203: Introduction to Software Engineering · Fall 2026 · Team 05**
 
@@ -16,7 +16,7 @@
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 ```bash
 # 1. Install dependencies
@@ -32,7 +32,7 @@ Open **`http://127.0.0.1:5000`** in your browser and sign in with the seeded dem
 
 ---
 
-## 🧱 MVC Architecture
+##  MVC Architecture
 
 ```text
 kinetic_tracker/
@@ -67,7 +67,7 @@ kinetic_tracker/
 
 ---
 
-## 👥 Team 05 — Workload & Branch Split
+##Workload & Branch Split
 
 | Member | GitHub | Branch | Responsibilities & SRS Mapping |
 |---|---|---|---|
