@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Kinetic — Health & Fitness{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">K</div>
+      <div class="brand-text">
+        <h2>Kinetic</h2>
+        <span>Health &amp; Fitness</span>
+      </div>
+    </div>
+
+    <div class="nav-label">Menu</div>
+    <a href="{{ url_for('dashboard.home') }}" class="nav-link {% if request.endpoint == 'dashboard.home' %}active{% endif %}">Dashboard</a>
+    <a href="{{ url_for('meals.index') }}" class="nav-link {% if request.blueprint == 'meals' %}active{% endif %}">Meals &amp; Nutrition</a>
+    <a href="{{ url_for('workouts.index') }}" class="nav-link {% if request.blueprint == 'workouts' %}active{% endif %}">Workouts</a>
+    <a href="{{ url_for('community.index') }}" class="nav-link {% if request.blueprint == 'community' %}active{% endif %}">Community Hub</a>
+    <a href="{{ url_for('auth.profile') }}" class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}">Profile &amp; Goals</a>
+
+    <div class="nav-label">Workspace</div>
+    <a href="{{ url_for('admin.index') }}" class="nav-link {% if request.blueprint == 'admin' %}active{% endif %}">Admin</a>
+    <a href="{{ url_for('auth.logout') }}" class="nav-link" style="margin-top: auto; color: #FCA5A5;">Log Out</a>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-title">
+        <small>{% block subtitle %}Smart Health &amp; Fitness Tracker{% endblock %}</small>
+        <h1>{% block heading %}Dashboard{% endblock %}</h1>
+      </div>
+      <div class="topbar-actions">
+        <a href="{{ url_for('meals.index') }}" class="btn btn-cyan">+ Log Meal</a>
+        <a href="{{ url_for('workouts.index') }}" class="btn btn-dark">+ Log Workout</a>
+        {% if current_user %}
+        <a href="{{ url_for('auth.profile') }}" class="avatar" title="{{ current_user.name }}">
+          {{ current_user.name[:2].upper() }}
+        </a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category }}">{{ msg }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>
