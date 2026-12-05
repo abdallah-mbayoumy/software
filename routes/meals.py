@@ -80,3 +80,5 @@ def delete_item(item_id):
         db.session.commit()
         flash("Food item removed.", "info")
     return redirect(url_for("meals.index"))
+
+# Meals & Nutrition controller (FR-09 to FR-12)
