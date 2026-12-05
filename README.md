@@ -2,7 +2,7 @@
 
 #  Kinetic — Smart Health & Fitness Tracker
 
-**CSAI 203: Introduction to Software Engineering · Fall 2026 · Team 05**
+**CSAI 203: Introduction to Software Engineering · Fall 2026 **
 
 [![Python](https://img.shields.io/badge/Python-3.11+-0F172A?style=for-the-badge&logo=python&logoColor=06B6D4)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.0+-0F172A?style=for-the-badge&logo=flask&logoColor=10B981)](https://flask.palletsprojects.com/)
