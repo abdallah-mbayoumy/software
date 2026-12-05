@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Kinetic{% endblock %}
+{% block subtitle %}{{ today.strftime('%A, %d %B %Y') }}{% endblock %}
+{% block heading %}Good day, {{ user.name.split()[0] }}{% endblock %}
+
+{% block content %}
+<div class="grid-3">
+  <!-- Daily Calorie Budget -->
+  <div class="card">
+    <div class="card-title">
+      <span>Daily Calorie Budget</span>
+      <span class="badge badge-gray">Today</span>
+    </div>
+    <div class="gauge-ring" style="background: conic-gradient({% if calories_remaining < 0 %}#EF4444{% else %}#06B6D4{% endif %} {{ pct }}%, #E2E8F0 0);">
+      <div class="gauge-inner">
+        <strong>{{ calories_eaten }}</strong>
+        <span>of {{ target_calories }} kcal</span>
+      </div>
+    </div>
+    <div style="text-align:center; margin-bottom:14px;">
+      {% if calories_remaining >= 0 %}
+        <span class="badge badge-green">{{ calories_remaining }} kcal left</span>
+      {% else %}
+        <span class="badge" style="background:#FEE2E2; color:#991B1B;">{{ -calories_remaining }} kcal over target</span>
+      {% endif %}
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:12px; background:#F8FAFC; padding:10px 14px; border-radius:10px;">
+      <div><span style="color:#64748B;">EATEN</span><br><strong>{{ calories_eaten }}</strong></div>
+      <div><span style="color:#64748B;">TARGET</span><br><strong>{{ target_calories }}</strong></div>
+    </div>
+  </div>
+
+  <!-- Streak & Weekly Workouts -->
+  <div style="display:flex; flex-direction:column; gap:20px;">
+    <div class="card card-dark">
+      <div style="font-size:12px; color:#94A3B8;">Workout streak</div>
+      <div style="font-size:26px; font-weight:800; margin:6px 0 12px;">{{ streak }}-Day Streak</div>
+      <div style="font-size:12px; color:#94A3B8;">Log a workout daily to keep your streak alive.</div>
+    </div>
+
+    <div class="card" style="flex:1;">
+      <div class="card-title">
+        <span>Weekly workouts</span>
+        <strong>{{ weekly_workouts_done }} / {{ weekly_target }}</strong>
+      </div>
+      {% set w_pct = ((weekly_workouts_done / weekly_target) * 100) | int if weekly_target > 0 else 0 %}
+      <div class="progress-track">
+        <div class="progress-fill emerald" style="width: {{ [w_pct, 100]|min }}%;"></div>
+      </div>
+      <p style="font-size:12px; color:#64748B; margin-top:8px;">
+        {% if weekly_workouts_done >= weekly_target %}
+          Weekly goal achieved!
+        {% else %}
+          {{ weekly_target - weekly_workouts_done }} more session(s) to hit this week's goal.
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <!-- Weight & BMI -->
+  <div class="card">
+    <div class="card-title">
+      <span>Weight &amp; BMI</span>
+      <a href="{{ url_for('auth.profile') }}" style="font-size:12px; color:#0891B2; text-decoration:none;">Update</a>
+    </div>
+    <div style="font-size:30px; font-weight:800; margin:12px 0;">
+      {{ user.weight_kg or '--' }} <span style="font-size:14px; font-weight:500; color:#64748B;">kg</span>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:24px; padding-top:14px; border-top:1px solid #F1F5F9;">
+      <div>
+        <span style="font-size:12px; color:#64748B;">BMI</span>
+        <strong style="font-size:18px; margin-left:6px;">{{ bmi or '--' }}</strong>
+      </div>
+      {% if bmi %}
+        {% if bmi < 18.5 %}
+          <span class="badge badge-cyan">Underweight</span>
+        {% elif bmi < 25 %}
+          <span class="badge badge-green">Healthy range</span>
+        {% else %}
+          <span class="badge" style="background:#FEF3C7; color:#92400E;">Above range</span>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="card">
+  <div class="card-title">
+    <span>Recent activity</span>
+    <span style="font-size:12px; color:#64748B;">Meals &amp; Workouts</span>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Type</th><th>Details</th><th>Metric</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      {% for m in recent_meals %}
+      <tr>
+        <td><span class="badge badge-cyan">Meal</span></td>
+        <td>{{ m.meal_type }} ({{ m.items|length }} item{{ 's' if m.items|length != 1 }})</td>
+        <td><strong>{{ m.compute_total_calories() }} kcal</strong></td>
+        <td style="color:#64748B;">{{ m.log_date }}</td>
+      </tr>
+      {% endfor %}
+      {% for w in recent_workouts %}
+      <tr>
+        <td><span class="badge badge-green">Workout</span></td>
+        <td>{{ w.title }} ({{ w.duration_minutes }} min)</td>
+        <td><strong>{{ w.total_volume() }} kg vol</strong></td>
+        <td style="color:#64748B;">{{ w.date }}</td>
+      </tr>
+      {% endfor %}
+      {% if not recent_meals and not recent_workouts %}
+      <tr><td colspan="4" style="text-align:center; color:#64748B;">No activity logged yet. Use + Log Meal or + Log Workout above!</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
