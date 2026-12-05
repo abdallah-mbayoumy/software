@@ -35,7 +35,8 @@
     <div class="card card-dark">
       <div style="font-size:12px; color:#94A3B8;">Workout streak</div>
       <div style="font-size:26px; font-weight:800; margin:6px 0 12px;">{{ streak }}-Day Streak</div>
-      <div style="font-size:12px; color:#94A3B8;">Log a workout daily to keep your streak alive.</div>
+      <div style="font-size:12px; color:#94A3B8;">Personal best: <strong style="color:#FFFFFF;">{{ best_streak }} day{{ 's' if best_streak != 1 }}</strong></div>
+      <div style="font-size:12px; color:#94A3B8; margin-top:4px;">Log a workout daily to keep your streak alive.</div>
     </div>
 
     <div class="card" style="flex:1;">
@@ -81,6 +82,29 @@
         {% endif %}
       {% endif %}
     </div>
+  </div>
+</div>
+
+<!-- FR-14: Weekly Performance Summary -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-title">
+    <span>Weekly Performance Summary</span>
+    <span style="font-size:12px; color:#64748B;">{{ week.week_start }} to {{ week.week_end }}</span>
+  </div>
+  {% if week.has_activity %}
+  <div class="grid-3" style="margin-bottom:12px;">
+    <div><span style="font-size:12px; color:#64748B;">Workouts completed</span><br><strong style="font-size:20px;">{{ week.workouts_done }} / {{ week.weekly_target }}</strong></div>
+    <div><span style="font-size:12px; color:#64748B;">Goal adherence</span><br><strong style="font-size:20px;">{{ week.adherence }}%</strong></div>
+    <div><span style="font-size:12px; color:#64748B;">Avg daily calories</span><br><strong style="font-size:20px;">{{ week.avg_daily_calories }} kcal</strong></div>
+  </div>
+  {% else %}
+  <p style="font-size:13.5px; color:#64748B; margin-bottom:12px;">No activity logged this week yet. Log a meal or workout to get started - every session counts!</p>
+  {% endif %}
+  <div style="display:flex; gap:8px;">
+    <a href="{{ url_for('dashboard.home', week=week_offset + 1) }}" class="btn btn-outline">&larr; Previous week</a>
+    {% if week_offset > 0 %}
+    <a href="{{ url_for('dashboard.home', week=week_offset - 1) }}" class="btn btn-outline">Next week &rarr;</a>
+    {% endif %}
   </div>
 </div>
 

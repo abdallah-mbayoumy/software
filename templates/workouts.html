@@ -8,6 +8,41 @@
   <!-- Log Workout Form -->
   <div class="card">
     <div class="card-title"><span>New Workout Session</span></div>
+
+    <!-- FR-08: Exercise catalog search -->
+    <form method="GET" style="display:flex; gap:8px; margin-bottom:10px;">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search exercises (e.g. bench, squat)...">
+      <select name="muscle" class="form-control" style="max-width:160px;">
+        <option value="">All muscles</option>
+        {% for m in muscle_groups %}
+          <option value="{{ m }}" {% if m == muscle %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-outline">Search</button>
+    </form>
+
+    {% if searching %}
+      {% if exercises %}
+      <table style="margin-bottom:14px;">
+        <thead><tr><th>Exercise</th><th>Muscle</th><th>Instructions</th></tr></thead>
+        <tbody>
+          {% for ex in exercises %}
+          <tr>
+            <td><strong>{{ ex.name }}</strong></td>
+            <td><span class="badge badge-cyan">{{ ex.muscle_group }}</span></td>
+            <td style="font-size:12px; color:#64748B;">{{ ex.description }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="alert alert-warning">
+        No exercises match your search.
+        <a href="{{ url_for('workouts.index') }}" style="color:#0891B2; font-weight:600;">Browse the full catalog</a>
+      </div>
+      {% endif %}
+    {% endif %}
+
     <form method="POST">
       <div class="grid-even" style="gap:12px; margin-bottom:0;">
         <div class="form-group">

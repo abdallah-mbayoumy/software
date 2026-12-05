@@ -61,9 +61,36 @@ def index():
         flash(f"Logged '{title}' ({workout.total_volume()} kg volume)!", "success")
         return redirect(url_for("workouts.index"))
 
-    exercises = Exercise.query.filter_by(is_archived=False).order_by(Exercise.name.asc()).all()
+    # FR-08: exercise catalog search by keyword and/or muscle group
+    q = request.args.get("q", "").strip()
+    muscle = request.args.get("muscle", "").strip()
+    exercise_query = Exercise.query.filter_by(is_archived=False)
+    if q:
+        exercise_query = exercise_query.filter(Exercise.name.ilike(f"%{q}%"))
+    if muscle:
+        exercise_query = exercise_query.filter(Exercise.muscle_group == muscle)
+    exercises = exercise_query.order_by(Exercise.name.asc()).all()
+    searching = bool(q or muscle)
+    muscle_groups = [
+        row[0]
+        for row in db.session.query(Exercise.muscle_group)
+        .filter_by(is_archived=False)
+        .distinct()
+        .order_by(Exercise.muscle_group.asc())
+        .all()
+    ]
+
     history = Workout.query.filter_by(user_id=user_id).order_by(Workout.date.desc(), Workout.id.desc()).all()
-    return render_template("workouts.html", exercises=exercises, history=history, today=date.today())
+    return render_template(
+        "workouts.html",
+        exercises=exercises,
+        history=history,
+        today=date.today(),
+        q=q,
+        muscle=muscle,
+        muscle_groups=muscle_groups,
+        searching=searching,
+    )
 
 
 @workouts_bp.route("/<int:workout_id>/delete", methods=["POST"])
