@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-
-=======
 <div align="center">
 
 #  Kinetic — Smart Health & Fitness Tracker
@@ -85,4 +82,3 @@ kinetic_tracker/
 - `CSAI203_SRS_Team05_202402386.pdf` — Phase 2 Software Requirements Specification (SRS)
 - `CSAI203_Design_Document_202402386.pdf` — Phase 3 Software Design Document (SDD)
 - `CSAI203_Phase4_Report_202402386.pdf` — Phase 4 Prototype & FR Traceability Report
->>>>>>> master
