@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Progress Charts — Kinetic{% endblock %}
+{% block subtitle %}Longitudinal Analytics (FR-15){% endblock %}
+{% block heading %}Progress Trend Charts{% endblock %}
+
+{% block content %}
+<div style="display:flex; gap:8px; margin-bottom:20px;">
+  {% for d in [7, 30, 90] %}
+    <a href="{{ url_for('dashboard.progress', days=d) }}" class="btn {% if days == d %}btn-dark{% else %}btn-outline{% endif %}">
+      Last {{ d }} Days
+    </a>
+  {% endfor %}
+</div>
+
+{% if not has_data %}
+<div class="card" style="text-align:center; padding:36px;">
+  <p style="color:#64748B;">No calories, weight, or workout data recorded in the last {{ days }} days yet.</p>
+</div>
+{% else %}
+<div class="grid-even">
+  <div class="card">
+    <div class="card-title"><span>Daily Calories vs. Target ({{ target_calories }} kcal)</span></div>
+    <canvas id="caloriesChart" height="160"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>Workout Volume (kg)</span></div>
+    <canvas id="volumeChart" height="160"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <span>Body Weight Trajectory (kg)</span>
+    {% if target_weight %}<span class="badge badge-cyan">Goal: {{ target_weight }} kg</span>{% endif %}
+  </div>
+  {% if weight_values %}
+    <canvas id="weightChart" height="100"></canvas>
+  {% else %}
+    <p style="font-size:13px; color:#64748B;">No weight logs in the last {{ days }} days. Update your weight in Profile to plot your trend.</p>
+  {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const labels = {{ labels | tojson }};
+  const calData = {{ calories_series | tojson }};
+  const volData = {{ volume_series | tojson }};
+  const targetCal = {{ target_calories | tojson }};
+
+  new Chart(document.getElementById('caloriesChart'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Calories (kcal)', data: calData, backgroundColor: '#06B6D4', borderRadius: 6 },
+        { label: 'Daily Target', data: labels.map(() => targetCal), type: 'line', borderColor: '#EF4444', borderDash: [5, 5], pointRadius: 0 }
+      ]
+    }
+  });
+
+  new Chart(document.getElementById('volumeChart'), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{ label: 'Volume (kg)', data: volData, borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.3 }]
+    }
+  });
+
+  {% if weight_values %}
+  const wLabels = {{ weight_labels | tojson }};
+  const wData = {{ weight_values | tojson }};
+  const targetW = {{ target_weight | tojson }};
+  const wDatasets = [{ label: 'Weight (kg)', data: wData, borderColor: '#0F172A', tension: 0.3 }];
+  if (targetW) {
+    wDatasets.push({ label: 'Target Weight', data: wLabels.map(() => targetW), borderColor: '#06B6D4', borderDash: [5, 5], pointRadius: 0 });
+  }
+  new Chart(document.getElementById('weightChart'), { type: 'line', data: { labels: wLabels, datasets: wDatasets } });
+  {% endif %}
+</script>
+{% endif %}
+{% endblock %}

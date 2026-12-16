@@ -8,6 +8,41 @@
   <!-- Log Workout Form -->
   <div class="card">
     <div class="card-title"><span>New Workout Session</span></div>
+
+    <!-- FR-08: Exercise catalog search -->
+    <form method="GET" style="display:flex; gap:8px; margin-bottom:10px;">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search exercises (e.g. bench, squat)...">
+      <select name="muscle" class="form-control" style="max-width:160px;">
+        <option value="">All muscles</option>
+        {% for m in muscle_groups %}
+          <option value="{{ m }}" {% if m == muscle %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-outline">Search</button>
+    </form>
+
+    {% if searching %}
+      {% if exercises %}
+      <table style="margin-bottom:14px;">
+        <thead><tr><th>Exercise</th><th>Muscle</th><th>Instructions</th></tr></thead>
+        <tbody>
+          {% for ex in exercises %}
+          <tr>
+            <td><strong>{{ ex.name }}</strong></td>
+            <td><span class="badge badge-cyan">{{ ex.muscle_group }}</span></td>
+            <td style="font-size:12px; color:#64748B;">{{ ex.description }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="alert alert-warning">
+        No exercises match your search.
+        <a href="{{ url_for('workouts.index') }}" style="color:#0891B2; font-weight:600;">Browse the full catalog</a>
+      </div>
+      {% endif %}
+    {% endif %}
+
     <form method="POST">
       <div class="grid-even" style="gap:12px; margin-bottom:0;">
         <div class="form-group">
@@ -54,9 +89,24 @@
     </form>
   </div>
 
-  <!-- Workout History -->
+  <!-- Workout History (FR-06 & FR-07) -->
   <div class="card">
-    <div class="card-title"><span>Workout History</span></div>
+    <div class="card-title"><span>Workout History</span><span style="font-size:12px; color:#64748B;">Page {{ page }} / {{ total_pages }}</span></div>
+
+    <form method="GET" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+      <input type="date" name="from_date" value="{{ from_date }}" class="form-control" title="From date">
+      <input type="date" name="to_date" value="{{ to_date }}" class="form-control" title="To date">
+      <select name="history_muscle" class="form-control">
+        <option value="">All muscles</option>
+        {% for m in muscle_groups %}
+          <option value="{{ m }}" {% if m == history_muscle %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" name="history_q" value="{{ history_q }}" class="form-control" placeholder="Exercise name...">
+      <button type="submit" class="btn btn-outline" style="justify-content:center;">Filter History</button>
+      <a href="{{ url_for('workouts.index') }}" class="btn btn-outline" style="justify-content:center;">Reset</a>
+    </form>
+
     {% for w in history %}
     <div style="padding:12px 0; border-bottom:1px solid #F1F5F9;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -69,13 +119,27 @@
           <li>{{ e.exercise.name }}: {{ e.sets }} × {{ e.reps }} @ {{ e.weight_kg }} kg</li>
         {% endfor %}
       </ul>
-      <form method="POST" action="{{ url_for('workouts.delete_workout', workout_id=w.id) }}">
-        <button type="submit" class="btn-danger-sm">Delete</button>
-      </form>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <a href="{{ url_for('workouts.edit_workout', workout_id=w.id) }}" class="btn btn-outline" style="padding:4px 10px; font-size:12px;">Edit</a>
+        <form method="POST" action="{{ url_for('workouts.delete_workout', workout_id=w.id) }}" onsubmit="return confirm('Delete this workout session?');">
+          <button type="submit" class="btn-danger-sm">Delete</button>
+        </form>
+      </div>
     </div>
     {% else %}
-    <p style="font-size:13px; color:#64748B;">No workouts logged yet.</p>
+    <p style="font-size:13px; color:#64748B;">No matching workouts found.</p>
     {% endfor %}
+
+    {% if total_pages > 1 %}
+    <div style="display:flex; justify-content:space-between; margin-top:12px;">
+      {% if page > 1 %}
+        <a class="btn btn-outline" href="{{ url_for('workouts.index', page=page-1, from_date=from_date, to_date=to_date, history_muscle=history_muscle, history_q=history_q) }}">&larr; Prev</a>
+      {% else %}<span></span>{% endif %}
+      {% if page < total_pages %}
+        <a class="btn btn-outline" href="{{ url_for('workouts.index', page=page+1, from_date=from_date, to_date=to_date, history_muscle=history_muscle, history_q=history_q) }}">Next &rarr;</a>
+      {% endif %}
+    </div>
+    {% endif %}
   </div>
 </div>
 

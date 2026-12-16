@@ -17,6 +17,8 @@ class User(db.Model):
     weight_kg = db.Column(db.Float, nullable=True)
     gender = db.Column(db.String(20), nullable=True)
     role = db.Column(db.String(20), nullable=False, default="user")
+    failed_login_attempts = db.Column(db.Integer, nullable=False, default=0)
+    locked_until = db.Column(db.DateTime, nullable=True)
 
     goals = db.relationship("Goal", backref="user", cascade="all, delete-orphan", lazy=True)
     weight_logs = db.relationship("WeightLog", backref="user", cascade="all, delete-orphan", lazy=True)
@@ -167,6 +169,8 @@ class RoutineExercise(db.Model):
     position = db.Column(db.Integer, nullable=False, default=1)
     sets = db.Column(db.Integer, nullable=False)
     reps = db.Column(db.Integer, nullable=False)
+
+    exercise = db.relationship("Exercise", lazy=True)
 
 
 class Rating(db.Model):

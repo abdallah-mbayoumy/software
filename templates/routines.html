@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}My Routines — Kinetic{% endblock %}
+{% block subtitle %}FR-17 Custom Workout Templates{% endblock %}
+{% block heading %}My Workout Routines{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <!-- Create Routine Form -->
+  <div class="card">
+    <h3 class="card-title">Create Custom Routine</h3>
+    <p style="font-size:13px; color:#64748B; margin-bottom:14px;">
+      Build an ordered workout template and optionally publish it to the Community Hub.
+    </p>
+    <form method="POST" action="{{ url_for('routines.create_routine') }}">
+      <div class="form-group">
+        <label>Routine Name</label>
+        <input type="text" name="name" class="form-control" placeholder="e.g., Push Day Strength" required>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" name="is_public">
+          Publish to Community Hub immediately
+        </label>
+      </div>
+
+      <div id="routine-exercises">
+        {% for i in range(3) %}
+        <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:8px; margin-bottom:8px;">
+          <select name="exercise_id" class="form-control" {% if i == 0 %}required{% endif %}>
+            <option value="">-- Exercise {{ i + 1 }} --</option>
+            {% for ex in exercises %}
+            <option value="{{ ex.id }}">{{ ex.name }} ({{ ex.muscle_group }})</option>
+            {% endfor %}
+          </select>
+          <input type="number" name="sets" class="form-control" placeholder="Sets" min="1" max="20" value="{% if i == 0 %}3{% endif %}">
+          <input type="number" name="reps" class="form-control" placeholder="Reps" min="1" max="100" value="{% if i == 0 %}10{% endif %}">
+        </div>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="btn btn-cyan" style="width:100%; justify-content:center; margin-top:8px;">
+        Save Custom Routine
+      </button>
+    </form>
+  </div>
+
+  <!-- User's Routines List -->
+  <div class="card">
+    <h3 class="card-title">Saved Routines ({{ routines|length }})</h3>
+    {% if routines %}
+      {% for r in routines %}
+      <div style="border:1px solid #E2E8F0; border-radius:10px; padding:14px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div>
+            <strong>{{ r.name }}</strong>
+            {% if r.is_public %}
+              <span class="badge" style="background:#DCFCE7; color:#166534; margin-left:6px;">Public</span>
+            {% else %}
+              <span class="badge" style="background:#F1F5F9; color:#475569; margin-left:6px;">Private</span>
+            {% endif %}
+          </div>
+          <div style="display:flex; gap:6px;">
+            <form method="POST" action="{{ url_for('routines.toggle_publish', routine_id=r.id) }}">
+              <button type="submit" class="btn btn-dark" style="padding:5px 10px; font-size:12px;">
+                {{ 'Unshare' if r.is_public else 'Publish' }}
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('routines.delete_routine', routine_id=r.id) }}"
+                  onsubmit="return confirm('Delete this routine?');">
+              <button type="submit" class="btn" style="background:#FEE2E2; color:#991B1B; padding:5px 10px; font-size:12px;">
+                Delete
+              </button>
+            </form>
+          </div>
+        </div>
+        <ol style="margin:0; padding-left:18px; font-size:13px; color:#334155;">
+          {% for item in r.ordered_exercises %}
+          <li>{{ item.exercise.name }} — {{ item.sets }} sets × {{ item.reps }} reps</li>
+          {% endfor %}
+        </ol>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p style="font-size:13px; color:#64748B;">No custom routines yet. Create your first routine on the left!</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

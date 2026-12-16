@@ -1,12 +1,15 @@
+import os
 from flask import Flask, redirect, url_for, session
 from config import Config
 from models import db, User
 from seed import seed_database
 
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
     app.config.from_object(Config)
+    if test_config:
+        app.config.update(test_config)
 
     db.init_app(app)
 
@@ -15,6 +18,7 @@ def create_app():
     from routes.dashboard import dashboard_bp
     from routes.meals import meals_bp
     from routes.workouts import workouts_bp
+    from routes.routines import routines_bp
     from routes.community import community_bp
     from routes.admin import admin_bp
 
@@ -22,6 +26,7 @@ def create_app():
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(meals_bp)
     app.register_blueprint(workouts_bp)
+    app.register_blueprint(routines_bp)
     app.register_blueprint(community_bp)
     app.register_blueprint(admin_bp)
 
@@ -46,4 +51,6 @@ def create_app():
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    debug = os.environ.get("FLASK_DEBUG", "1") == "1"
+    app.run(host="0.0.0.0", port=port, debug=debug)
