@@ -24,8 +24,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run automated pytest unit tests
-        run: pytest -v
+      - name: Run automated pytest suite with coverage gate (>= 80%)
+        run: python -m pytest -v --cov=routes --cov=repositories --cov-report=term-missing --cov-fail-under=80
 
       - name: Build and verify Docker image
         run: docker build -t kinetic-tracker:ci .
