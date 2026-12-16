@@ -1,10 +1,11 @@
 import re
-from datetime import date, datetime, timedelta
+from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
-from models import db, User, Goal, WeightLog
 from routes import login_required
+from repositories import UserRepository
 
 auth_bp = Blueprint("auth", __name__)
+user_repo = UserRepository()
 
 MAX_FAILED_LOGINS = 5
 LOCKOUT_MINUTES = 15
@@ -29,7 +30,7 @@ def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        user = User.query.filter_by(email=email).first()
+        user = user_repo.get_by_email(email)
 
         now = datetime.utcnow()
         if user and user.locked_until and user.locked_until > now:
@@ -41,25 +42,18 @@ def login():
             return render_template("auth/login.html"), 423
 
         if user and user.check_password(password):
-            user.failed_login_attempts = 0
-            user.locked_until = None
-            db.session.commit()
+            user_repo.reset_login_failures(user)
             session["user_id"] = user.id
             session["role"] = user.role
             flash(f"Welcome back, {user.name}!", "success")
             return redirect(url_for("dashboard.home"))
 
-        if user:
-            user.failed_login_attempts = (user.failed_login_attempts or 0) + 1
-            if user.failed_login_attempts >= MAX_FAILED_LOGINS:
-                user.locked_until = now + timedelta(minutes=LOCKOUT_MINUTES)
-                db.session.commit()
-                flash(
-                    f"Account locked for {LOCKOUT_MINUTES} minutes after {MAX_FAILED_LOGINS} consecutive failed login attempts.",
-                    "danger",
-                )
-                return render_template("auth/login.html"), 423
-            db.session.commit()
+        if user and user_repo.record_failed_login(user, MAX_FAILED_LOGINS, LOCKOUT_MINUTES):
+            flash(
+                f"Account locked for {LOCKOUT_MINUTES} minutes after {MAX_FAILED_LOGINS} consecutive failed login attempts.",
+                "danger",
+            )
+            return render_template("auth/login.html"), 423
 
         flash("Invalid email or password.", "danger")
 
@@ -83,19 +77,11 @@ def register():
             )
             return render_template("auth/register.html")
 
-        if User.query.filter_by(email=email).first():
+        if user_repo.get_by_email(email):
             flash("An account with that email already exists.", "danger")
             return render_template("auth/register.html")
 
-        user = User(name=name, email=email, role="user")
-        user.set_password(password)
-        db.session.add(user)
-        db.session.flush()
-
-        # Default goal so dashboard works immediately
-        db.session.add(Goal(user_id=user.id, target_calories=2200, weekly_workouts=4))
-        db.session.commit()
-
+        user_repo.create_user_with_default_goal(name=name, email=email, password=password)
         flash("Account created! Please log in.", "success")
         return redirect(url_for("auth.login"))
 
@@ -112,30 +98,21 @@ def logout():
 @auth_bp.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
-    user = db.session.get(User, session["user_id"])
+    user = user_repo.get_by_id(session["user_id"])
     goal = user.get_active_goal()
 
     if request.method == "POST":
         form_type = request.form.get("form_type")
 
         if form_type == "profile":
-            user.name = request.form.get("name", user.name).strip()
-            age = request.form.get("age", type=int)
-            height = request.form.get("height_cm", type=float)
-            weight = request.form.get("weight_kg", type=float)
-            gender = request.form.get("gender", "").strip()
-
-            if age and 12 <= age <= 110:
-                user.age = age
-            if height and 80 <= height <= 260:
-                user.height_cm = height
-            if weight and 25 <= weight <= 350:
-                user.weight_kg = weight
-                db.session.add(WeightLog(user_id=user.id, weight_kg=weight))
-            if gender:
-                user.gender = gender
-
-            db.session.commit()
+            user_repo.update_profile(
+                user=user,
+                name=request.form.get("name", user.name).strip(),
+                age=request.form.get("age", type=int),
+                height=request.form.get("height_cm", type=float),
+                weight=request.form.get("weight_kg", type=float),
+                gender=request.form.get("gender", "").strip(),
+            )
             flash("Profile updated and BMI recalculated.", "success")
 
         elif form_type == "goals":
@@ -147,15 +124,7 @@ def profile():
                 flash("Daily calorie target must be between 500 and 10,000 kcal.", "danger")
                 return redirect(url_for("auth.profile"))
 
-            new_goal = Goal(
-                user_id=user.id,
-                target_calories=target_cal,
-                target_weight=target_wt,
-                weekly_workouts=weekly_wo or 4,
-                start_date=date.today(),
-            )
-            db.session.add(new_goal)
-            db.session.commit()
+            user_repo.add_goal(user.id, target_cal, target_wt, weekly_wo)
             flash("Fitness goals saved!", "success")
 
         return redirect(url_for("auth.profile"))
