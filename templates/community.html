@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Community Hub — Kinetic{% endblock %}
+{% block subtitle %}FR-18 &amp; FR-19 Shared Routines, Cloning &amp; Reviews{% endblock %}
+{% block heading %}Community Routine Hub{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <form method="GET" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+    <input type="text" name="q" value="{{ q }}" class="form-control" style="flex:2; min-width:200px;" placeholder="Search public routines by name or author...">
+    <select name="muscle_group" class="form-control" style="flex:1; min-width:160px;">
+      <option value="">All Muscle Groups</option>
+      {% for mg in muscle_groups %}
+      <option value="{{ mg }}" {% if selected_muscle == mg %}selected{% endif %}>{{ mg }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-cyan">Filter</button>
+    <a href="{{ url_for('community.index') }}" class="btn btn-outline">Reset</a>
+    <a href="{{ url_for('routines.index') }}" class="btn btn-dark" style="margin-left:auto;">+ Create &amp; Share Routine</a>
+  </form>
+</div>
+
+{% if routines %}
+<div class="grid-2">
+  {% for r in routines %}
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
+      <div>
+        <h3 style="margin:0 0 4px 0;">{{ r.name }}</h3>
+        <span style="font-size:12.5px; color:#64748B;">
+          By <strong>{{ r.author.name if r.author else 'Member' }}</strong>
+          {% if r.avg_rating %}
+            &bull; &#9733; {{ r.avg_rating }} / 5 ({{ r.rating_count }})
+          {% else %}
+            &bull; No ratings yet
+          {% endif %}
+        </span>
+      </div>
+      {% if current_user and r.author_id != current_user.id %}
+      <form method="POST" action="{{ url_for('community.clone_routine', routine_id=r.id) }}">
+        <button type="submit" class="btn btn-cyan" style="padding:6px 12px; font-size:12px;">Clone Routine</button>
+      </form>
+      {% else %}
+      <span class="badge" style="background:#E0F2FE; color:#0369A1;">Your Routine</span>
+      {% endif %}
+    </div>
+
+    <ol style="margin:0 0 14px 0; padding-left:18px; font-size:13px; color:#334155;">
+      {% for item in r.ordered_exercises %}
+      <li>{{ item.exercise.name }} ({{ item.exercise.muscle_group }}) — {{ item.sets }}×{{ item.reps }}</li>
+      {% endfor %}
+    </ol>
+
+    {% if current_user and r.author_id != current_user.id %}
+    <div style="border-top:1px solid #F1F5F9; padding-top:12px; margin-top:8px;">
+      <form method="POST" action="{{ url_for('community.rate_routine', routine_id=r.id) }}" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <select name="score" class="form-control" style="width:95px; padding:5px 8px; font-size:12px;" required>
+          <option value="5">5 &#9733;</option>
+          <option value="4">4 &#9733;</option>
+          <option value="3">3 &#9733;</option>
+          <option value="2">2 &#9733;</option>
+          <option value="1">1 &#9733;</option>
+        </select>
+        <input type="text" name="comment" class="form-control" style="flex:1; padding:5px 8px; font-size:12px;" placeholder="Write a short review...">
+        <button type="submit" class="btn btn-dark" style="padding:5px 10px; font-size:12px;">Rate</button>
+      </form>
+
+      <form method="POST" action="{{ url_for('community.report_routine', routine_id=r.id) }}" style="display:flex; gap:6px;">
+        <input type="text" name="reason" class="form-control" style="flex:1; padding:5px 8px; font-size:12px;" placeholder="Report reason (e.g., spam or unsafe)" required>
+        <button type="submit" class="btn" style="background:#FEE2E2; color:#991B1B; padding:5px 10px; font-size:12px;">Report</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if r.ratings %}
+    <div style="margin-top:12px; background:#F8FAFC; border-radius:8px; padding:10px; font-size:12.5px;">
+      <strong>Reviews:</strong>
+      {% for rt in r.ratings %}
+      <div style="margin-top:4px; color:#334155;">
+        &#9733; {{ rt.score }}/5 — {{ rt.comment or 'No comment' }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <p style="font-size:13.5px; color:#64748B; margin:0;">
+    No public routines match your filter yet. Publish one from <a href="{{ url_for('routines.index') }}">My Routines</a>!
+  </p>
+</div>
+{% endif %}
+{% endblock %}
