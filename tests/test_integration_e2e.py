@@ -59,8 +59,8 @@ def test_e2e_register_login_profile_goal_dashboard_logout(client, app):
     assert b"Fitness goals saved" in r_goal.data
 
     # Dashboard + past week navigation
-    assert client.get("/dashboard/").status_code == 200
-    assert client.get("/dashboard/?week_offset=-1").status_code == 200
+    assert client.get("/dashboard").status_code == 200
+    assert client.get("/dashboard?week_offset=-1").status_code == 200
     assert client.get("/").status_code == 302
 
     # Logout
@@ -182,7 +182,7 @@ def test_e2e_routine_community_and_admin_moderation(client, app):
 
     # Admin dismisses report via Admin Console
     r_res = client.post(
-        f"/admin/reports/{rep_id}/resolve", data={"action": "DISMISS"}, follow_redirects=True
+        f"/admin/report/{rep_id}/resolve", data={"action": "DISMISS"}, follow_redirects=True
     )
     assert r_res.status_code == 200
     with app.app_context():
