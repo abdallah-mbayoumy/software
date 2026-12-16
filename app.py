@@ -18,6 +18,7 @@ def create_app(test_config=None):
     from routes.dashboard import dashboard_bp
     from routes.meals import meals_bp
     from routes.workouts import workouts_bp
+    from routes.routines import routines_bp
     from routes.community import community_bp
     from routes.admin import admin_bp
 
@@ -25,6 +26,7 @@ def create_app(test_config=None):
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(meals_bp)
     app.register_blueprint(workouts_bp)
+    app.register_blueprint(routines_bp)
     app.register_blueprint(community_bp)
     app.register_blueprint(admin_bp)
 
