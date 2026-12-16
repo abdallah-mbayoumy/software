@@ -73,3 +73,17 @@ def seed_database():
             db.session.add(WorkoutEntry(workout_id=w2.id, exercise_id=bench.id, sets=3, reps=10, weight_kg=70.0))
 
         db.session.commit()
+
+    if User.query.filter_by(email="admin@kinetic.app").first() is None:
+        admin = User(
+            name="Admin User",
+            email="admin@kinetic.app",
+            age=28,
+            height_cm=175.0,
+            weight_kg=72.0,
+            gender="Male",
+            role="admin",
+        )
+        admin.set_password("Admin1234!")
+        db.session.add(admin)
+        db.session.commit()
