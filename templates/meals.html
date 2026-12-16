@@ -63,10 +63,16 @@
           <tr>
             <td><span class="badge badge-gray">{{ meal.meal_type }}</span></td>
             <td><strong>{{ item.food_item.name }}</strong></td>
-            <td>{{ item.quantity_grams|int }} g</td>
+            <td>
+              <form method="POST" action="{{ url_for('meals.edit_item', item_id=item.id) }}" style="display:flex; gap:4px; align-items:center;">
+                <input type="number" name="quantity_grams" value="{{ item.quantity_grams|int }}" min="1" step="1" class="form-control" style="width:74px; padding:4px 6px; font-size:12px;" required>
+                <button type="submit" class="btn btn-outline" style="padding:4px 8px; font-size:11px;">Save</button>
+              </form>
+            </td>
             <td><strong>{{ item.computed_calories }} kcal</strong></td>
             <td>
-              <form method="POST" action="{{ url_for('meals.delete_item', item_id=item.id) }}">
+              <form method="POST" action="{{ url_for('meals.delete_item', item_id=item.id) }}"
+                    onsubmit="return confirm('Remove this food item from your log?');">
                 <button type="submit" class="btn-danger-sm">Delete</button>
               </form>
             </td>

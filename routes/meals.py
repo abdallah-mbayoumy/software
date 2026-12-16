@@ -71,14 +71,38 @@ def index():
     )
 
 
+@meals_bp.route("/item/<int:item_id>/edit", methods=["POST"])
+@login_required
+def edit_item(item_id):
+    item = db.session.get(MealItem, item_id)
+    if not item or item.meal.user_id != session["user_id"]:
+        flash("You are not authorized to edit this meal item.", "danger")
+        return redirect(url_for("meals.index")), 403
+
+    grams = request.form.get("quantity_grams", type=float)
+    if not grams or grams <= 0:
+        flash("Portion must be a positive number of grams.", "danger")
+        return redirect(url_for("meals.index"))
+
+    item.quantity_grams = grams
+    item.computed_calories = int(round((grams / 100.0) * item.food_item.calories_per_100g))
+    db.session.commit()
+    flash(
+        f"Updated {item.food_item.name} to {int(grams)} g ({item.computed_calories} kcal).",
+        "success",
+    )
+    return redirect(url_for("meals.index"))
+
+
 @meals_bp.route("/item/<int:item_id>/delete", methods=["POST"])
 @login_required
 def delete_item(item_id):
     item = db.session.get(MealItem, item_id)
-    if item and item.meal.user_id == session["user_id"]:
-        db.session.delete(item)
-        db.session.commit()
-        flash("Food item removed.", "info")
-    return redirect(url_for("meals.index"))
+    if not item or item.meal.user_id != session["user_id"]:
+        flash("You are not authorized to delete this meal item.", "danger")
+        return redirect(url_for("meals.index")), 403
 
-# Meals & Nutrition controller (FR-09 to FR-12)
+    db.session.delete(item)
+    db.session.commit()
+    flash("Food item removed.", "info")
+    return redirect(url_for("meals.index"))
