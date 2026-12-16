@@ -18,6 +18,7 @@
 
     <div class="nav-label">Menu</div>
     <a href="{{ url_for('dashboard.home') }}" class="nav-link {% if request.endpoint == 'dashboard.home' %}active{% endif %}">Dashboard</a>
+    <a href="{{ url_for('dashboard.progress') }}" class="nav-link {% if request.endpoint == 'dashboard.progress' %}active{% endif %}">Progress Charts</a>
     <a href="{{ url_for('meals.index') }}" class="nav-link {% if request.blueprint == 'meals' %}active{% endif %}">Meals &amp; Nutrition</a>
     <a href="{{ url_for('workouts.index') }}" class="nav-link {% if request.blueprint == 'workouts' %}active{% endif %}">Workouts</a>
     <a href="{{ url_for('community.index') }}" class="nav-link {% if request.blueprint == 'community' %}active{% endif %}">Community Hub</a>

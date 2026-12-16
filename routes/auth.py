@@ -120,3 +120,8 @@ def profile():
 
     bmi = user.calculate_bmi()
     return render_template("auth/profile.html", user=user, goal=goal, bmi=bmi)
+<<<<<<< HEAD
+=======
+
+# Auth & Profile controller (FR-01 to FR-04)
+>>>>>>> master

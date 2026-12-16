@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — Kinetic{% endblock %}
+{% block subtitle %}Moderation &amp; Catalog Management{% endblock %}
+{% block heading %}Admin Console{% endblock %}
+
+{% block content %}
+<div style="display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;">
+  <a href="{{ url_for('admin.index', tab='reports') }}" class="btn {% if tab == 'reports' %}btn-dark{% else %}btn-outline{% endif %}">
+    Moderation Queue ({{ pending_count }} Pending)
+  </a>
+  <a href="{{ url_for('admin.index', tab='foods') }}" class="btn {% if tab == 'foods' %}btn-dark{% else %}btn-outline{% endif %}">
+    Food Catalog ({{ foods|length }})
+  </a>
+  <a href="{{ url_for('admin.index', tab='exercises') }}" class="btn {% if tab == 'exercises' %}btn-dark{% else %}btn-outline{% endif %}">
+    Exercise Library ({{ exercises|length }})
+  </a>
+  <a href="{{ url_for('admin.index', tab='audit') }}" class="btn {% if tab == 'audit' %}btn-dark{% else %}btn-outline{% endif %}">
+    Audit Trail
+  </a>
+</div>
+
+{% if tab == 'reports' %}
+<div class="card">
+  <div class="card-title"><span>Content Moderation Queue</span></div>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Target</th><th>Reason</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for r in reports %}
+      <tr>
+        <td><strong>#{{ r.id }}</strong></td>
+        <td>{{ r.target_type }} #{{ r.target_id }}</td>
+        <td>{{ r.reason }}</td>
+        <td><span class="badge {% if r.status == 'PENDING' %}badge-cyan{% else %}badge-gray{% endif %}">{{ r.status }}</span></td>
+        <td style="display:flex; gap:6px;">
+          {% if r.status == 'PENDING' %}
+          <form method="POST" action="{{ url_for('admin.resolve_report', report_id=r.id) }}">
+            <input type="hidden" name="action" value="HIDE">
+            <button type="submit" class="btn btn-outline" style="padding:4px 8px; font-size:12px;">Hide</button>
+          </form>
+          <form method="POST" action="{{ url_for('admin.resolve_report', report_id=r.id) }}">
+            <input type="hidden" name="action" value="DELETE">
+            <button type="submit" class="btn-danger-sm">Delete</button>
+          </form>
+          <form method="POST" action="{{ url_for('admin.resolve_report', report_id=r.id) }}">
+            <input type="hidden" name="action" value="DISMISS">
+            <button type="submit" class="btn btn-outline" style="padding:4px 8px; font-size:12px;">Dismiss</button>
+          </form>
+          {% else %}
+          <span style="font-size:12px; color:#64748B;">Resolved</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="text-align:center; color:#64748B;">No moderation reports submitted yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% elif tab == 'foods' %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title"><span>Food Catalog Items</span></div>
+    <table>
+      <thead><tr><th>Name</th><th>kcal / 100g</th><th>Protein</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for f in foods %}
+        <tr>
+          <td><strong>{{ f.name }}</strong></td>
+          <td>{{ f.calories_per_100g }}</td>
+          <td>{{ f.protein_per_100g }} g</td>
+          <td><span class="badge {% if f.is_archived %}badge-gray{% else %}badge-green{% endif %}">{{ 'Archived' if f.is_archived else 'Active' }}</span></td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.toggle_archive_food', food_id=f.id) }}">
+              <button type="submit" class="btn btn-outline" style="padding:4px 8px; font-size:12px;">{{ 'Restore' if f.is_archived else 'Archive' }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>Add Food Item</span></div>
+    <form method="POST" action="{{ url_for('admin.add_food') }}">
+      <div class="form-group"><label>Food Name</label><input type="text" name="name" class="form-control" required></div>
+      <div class="form-group"><label>Calories per 100g</label><input type="number" name="calories_per_100g" class="form-control" min="0" required></div>
+      <div class="form-group"><label>Protein per 100g (g)</label><input type="number" step="0.1" name="protein_per_100g" class="form-control" min="0" value="0"></div>
+      <div class="form-group"><label>Serving Size</label><input type="text" name="serving_size" class="form-control" value="100 g"></div>
+      <button type="submit" class="btn btn-cyan">+ Add Food</button>
+    </form>
+  </div>
+</div>
+
+{% elif tab == 'exercises' %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title"><span>Exercise Library</span></div>
+    <table>
+      <thead><tr><th>Name</th><th>Muscle Group</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for ex in exercises %}
+        <tr>
+          <td><strong>{{ ex.name }}</strong></td>
+          <td><span class="badge badge-cyan">{{ ex.muscle_group }}</span></td>
+          <td><span class="badge {% if ex.is_archived %}badge-gray{% else %}badge-green{% endif %}">{{ 'Archived' if ex.is_archived else 'Active' }}</span></td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.toggle_archive_exercise', ex_id=ex.id) }}">
+              <button type="submit" class="btn btn-outline" style="padding:4px 8px; font-size:12px;">{{ 'Restore' if ex.is_archived else 'Archive' }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>Add Exercise</span></div>
+    <form method="POST" action="{{ url_for('admin.add_exercise') }}">
+      <div class="form-group"><label>Exercise Name</label><input type="text" name="name" class="form-control" required></div>
+      <div class="form-group"><label>Muscle Group</label><input type="text" name="muscle_group" class="form-control" placeholder="Chest, Back, Legs..." required></div>
+      <div class="form-group"><label>Instructions</label><input type="text" name="description" class="form-control" placeholder="Short form cues..."></div>
+      <button type="submit" class="btn btn-emerald">+ Add Exercise</button>
+    </form>
+  </div>
+</div>
+
+{% else %}
+<div class="card">
+  <div class="card-title"><span>Recent Moderation &amp; Catalog Audit Log</span></div>
+  <table>
+    <thead><tr><th>Time (UTC)</th><th>Action</th><th>Entity</th><th>Target ID</th></tr></thead>
+    <tbody>
+      {% for log in audit_logs %}
+      <tr>
+        <td style="color:#64748B;">{{ log.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td><strong>{{ log.action }}</strong></td>
+        <td>{{ log.target_entity }}</td>
+        <td>#{{ log.target_id }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" style="text-align:center; color:#64748B;">No audit actions recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
