@@ -205,3 +205,27 @@ class AuditLog(db.Model):
     target_entity = db.Column(db.String(50), nullable=False)
     target_id = db.Column(db.Integer, nullable=False)
     timestamp = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
+# --- Bonus v2 Models (FR-23 Hydration & FR-25 Body Measurements) ---
+
+class WaterLog(db.Model):
+    __tablename__ = "water_logs"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    amount_ml = db.Column(db.Integer, nullable=False)
+    log_date = db.Column(db.Date, nullable=False, default=date.today, index=True)
+    recorded_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
+class BodyMeasurement(db.Model):
+    __tablename__ = "body_measurements"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    waist_cm = db.Column(db.Float, nullable=True)
+    chest_cm = db.Column(db.Float, nullable=True)
+    arms_cm = db.Column(db.Float, nullable=True)
+    hips_cm = db.Column(db.Float, nullable=True)
+    recorded_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
