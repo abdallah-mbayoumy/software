@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Tools &amp; Export — Kinetic{% endblock %}
+{% block subtitle %}FR-21 TDEE Calculator (Strategy) &amp; FR-22 Data Export (Adapter){% endblock %}
+{% block heading %}Smart Tools &amp; Data Export{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <!-- FR-21: TDEE/BMR Calculator -->
+  <div class="card">
+    <h3 class="card-title">Smart BMR / TDEE Calorie Calculator</h3>
+    <p style="font-size:13px; color:#64748B; margin-bottom:14px;">
+      Compare <strong>Mifflin-St Jeor</strong> and <strong>Harris-Benedict</strong> formulas (Strategy Pattern) and apply your target directly.
+    </p>
+    <form method="POST" action="{{ url_for('tools.calculator') }}">
+      <div class="grid-even" style="gap:10px;">
+        <div class="form-group">
+          <label>Weight (kg)</label>
+          <input type="number" step="0.1" name="weight_kg" class="form-control" value="{{ user.weight_kg or 75 }}" required>
+        </div>
+        <div class="form-group">
+          <label>Height (cm)</label>
+          <input type="number" step="0.1" name="height_cm" class="form-control" value="{{ user.height_cm or 175 }}" required>
+        </div>
+      </div>
+      <div class="grid-even" style="gap:10px;">
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" name="age" class="form-control" value="{{ user.age or 22 }}" required>
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select name="gender" class="form-control">
+            <option value="Male" {% if (user.gender or 'Male') == 'Male' %}selected{% endif %}>Male</option>
+            <option value="Female" {% if user.gender == 'Female' %}selected{% endif %}>Female</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-even" style="gap:10px;">
+        <div class="form-group">
+          <label>Formula (Strategy)</label>
+          <select name="strategy" class="form-control">
+            <option value="mifflin" {% if selected_strategy == 'mifflin' %}selected{% endif %}>Mifflin-St Jeor</option>
+            <option value="harris" {% if selected_strategy == 'harris' %}selected{% endif %}>Harris-Benedict</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Activity Level</label>
+          <select name="activity_level" class="form-control">
+            <option value="sedentary" {% if selected_activity == 'sedentary' %}selected{% endif %}>Sedentary (1.2x)</option>
+            <option value="light" {% if selected_activity == 'light' %}selected{% endif %}>Light (1.375x)</option>
+            <option value="moderate" {% if selected_activity == 'moderate' %}selected{% endif %}>Moderate (1.55x)</option>
+            <option value="active" {% if selected_activity == 'active' %}selected{% endif %}>Active (1.725x)</option>
+            <option value="very_active" {% if selected_activity == 'very_active' %}selected{% endif %}>Very Active (1.9x)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button type="submit" class="btn btn-cyan" style="flex:1; justify-content:center;">Calculate TDEE</button>
+        <button type="submit" name="apply_goal" value="1" class="btn btn-dark" style="flex:1; justify-content:center;">Apply as Daily Goal</button>
+      </div>
+    </form>
+
+    {% if result %}
+    <div style="margin-top:16px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:14px;">
+      <div style="font-size:12px; color:#64748B;">Formula: <strong>{{ result.strategy }}</strong></div>
+      <div style="font-size:22px; font-weight:800; color:#0F172A; margin:4px 0;">
+        TDEE: {{ result.tdee }} kcal / day
+      </div>
+      <div style="font-size:13px; color:#334155;">
+        BMR: <strong>{{ result.bmr }} kcal</strong> &bull;
+        Cut: <strong>{{ result.cut_target }} kcal</strong> &bull;
+        Bulk: <strong>{{ result.bulk_target }} kcal</strong>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- FR-22: CSV / JSON Data Export -->
+  <div class="card">
+    <h3 class="card-title">Export Your Fitness Data</h3>
+    <p style="font-size:13px; color:#64748B; margin-bottom:16px;">
+      Download your personal workout sessions or meal logs in portable <strong>CSV</strong> or <strong>JSON</strong> format (Adapter Pattern).
+    </p>
+
+    <div style="border:1px solid #E2E8F0; border-radius:10px; padding:14px; margin-bottom:12px;">
+      <strong>Workout History</strong>
+      <p style="font-size:12.5px; color:#64748B; margin:4px 0 10px;">Includes dates, titles, durations, total volume (kg), and exercise counts.</p>
+      <div style="display:flex; gap:8px;">
+        <a href="{{ url_for('tools.export_data', dataset='workouts', format='csv') }}" class="btn btn-cyan">Download CSV</a>
+        <a href="{{ url_for('tools.export_data', dataset='workouts', format='json') }}" class="btn btn-dark">Download JSON</a>
+      </div>
+    </div>
+
+    <div style="border:1px solid #E2E8F0; border-radius:10px; padding:14px;">
+      <strong>Nutrition &amp; Meal Logs</strong>
+      <p style="font-size:12.5px; color:#64748B; margin:4px 0 10px;">Includes dates, meal types, food names, portion grams, and calories.</p>
+      <div style="display:flex; gap:8px;">
+        <a href="{{ url_for('tools.export_data', dataset='meals', format='csv') }}" class="btn btn-cyan">Download CSV</a>
+        <a href="{{ url_for('tools.export_data', dataset='meals', format='json') }}" class="btn btn-dark">Download JSON</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

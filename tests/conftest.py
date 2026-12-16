@@ -11,11 +11,8 @@ from app import create_app
 def app(tmp_path):
     db_path = tmp_path / "test_kinetic.db"
     application = create_app(
-        {
-            "TESTING": True,
-            "SQLALCHEMY_DATABASE_URI": f"sqlite:///{db_path}",
-            "SECRET_KEY": "test-secret",
-        }
+        "testing",
+        test_config={"SQLALCHEMY_DATABASE_URI": f"sqlite:///{db_path}"},
     )
     yield application
 
