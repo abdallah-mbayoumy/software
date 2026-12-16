@@ -25,6 +25,7 @@
     <a href="{{ url_for('community.index') }}" class="nav-link {% if request.blueprint == 'community' %}active{% endif %}">Community Hub</a>
     <a href="{{ url_for('tools.calculator') }}" class="nav-link {% if request.blueprint == 'tools' %}active{% endif %}">Tools &amp; Export</a>
     <a href="{{ url_for('wellness.index') }}" class="nav-link {% if request.blueprint == 'wellness' %}active{% endif %}">Wellness &amp; Body</a>
+    <a href="{{ url_for('achievements.index') }}" class="nav-link {% if request.blueprint == 'achievements' %}active{% endif %}">Achievements</a>
     <a href="{{ url_for('auth.profile') }}" class="nav-link {% if request.endpoint == 'auth.profile' %}active{% endif %}">Profile &amp; Goals</a>
 
     <div class="nav-label">Workspace</div>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Achievements &amp; PRs — Kinetic{% endblock %}
+{% block subtitle %}FR-24 Personal Records &amp; Milestone Badges{% endblock %}
+{% block heading %}Personal Records &amp; Achievements{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <h3 class="card-title">Achievement Badges ({{ unlocked_count }} / {{ total_badges }} Unlocked)</h3>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+    {% for b in badges %}
+    <div style="border:1px solid {{ '#10B981' if b.unlocked else '#E2E8F0' }}; background:{{ '#ECFDF5' if b.unlocked else '#F8FAFC' }}; border-radius:10px; padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <strong>{{ b.title }}</strong>
+        {% if b.unlocked %}
+          <span class="badge" style="background:#10B981; color:#FFFFFF;">Unlocked</span>
+        {% else %}
+          <span class="badge" style="background:#E2E8F0; color:#64748B;">Locked</span>
+        {% endif %}
+      </div>
+      <p style="font-size:12.5px; color:#475569; margin:0;">{{ b.desc }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h3 class="card-title">Exercise Personal Records (PRs)</h3>
+  {% if personal_records %}
+  <table>
+    <thead>
+      <tr>
+        <th>Exercise</th>
+        <th>Muscle Group</th>
+        <th>Max Weight</th>
+        <th>Best Set Volume</th>
+        <th>Sets × Reps</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pr in personal_records %}
+      <tr>
+        <td><strong>{{ pr.exercise }}</strong></td>
+        <td><span class="badge badge-gray">{{ pr.muscle_group }}</span></td>
+        <td><strong>{{ pr.max_weight }} kg</strong></td>
+        <td>{{ pr.best_volume }} kg</td>
+        <td>{{ pr.sets_reps }}</td>
+        <td>{{ pr.achieved_on }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="font-size:13px; color:#64748B;">Log workouts with weights to start building your Personal Records board!</p>
+  {% endif %}
+</div>
+{% endblock %}
