@@ -1,19 +1,25 @@
 import os
 from flask import Flask, redirect, url_for, session
-from config import Config
+from config import CONFIG_MAP, DevelopmentConfig
 from models import db, User
 from seed import seed_database
 
 
-def create_app(test_config=None):
+def create_app(config_name=None, test_config=None):
+    """Application Factory (Bonus 1B) supporting development, testing, and production configs."""
     app = Flask(__name__)
-    app.config.from_object(Config)
+
+    env_name = (config_name or os.environ.get("FLASK_CONFIG", "development")).lower()
+    config_cls = CONFIG_MAP.get(env_name, DevelopmentConfig)
+    app.config.from_object(config_cls)
+    app.config["ENV_NAME"] = env_name
+
     if test_config:
         app.config.update(test_config)
 
     db.init_app(app)
 
-    # Register MVC Blueprints (Controllers)
+    # Register MVC Blueprints (Bonus 1A)
     from routes.auth import auth_bp
     from routes.dashboard import dashboard_bp
     from routes.meals import meals_bp
@@ -21,6 +27,7 @@ def create_app(test_config=None):
     from routes.routines import routines_bp
     from routes.community import community_bp
     from routes.admin import admin_bp
+    from routes.tools import tools_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
@@ -29,6 +36,7 @@ def create_app(test_config=None):
     app.register_blueprint(routines_bp)
     app.register_blueprint(community_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(tools_bp)
 
     @app.context_processor
     def inject_current_user():
