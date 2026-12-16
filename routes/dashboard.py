@@ -2,7 +2,7 @@
 
 from datetime import date, timedelta
 from flask import Blueprint, render_template, request, session
-from models import db, User, Meal, Workout
+from models import db, User, Meal, Workout, WeightLog
 from routes import login_required
 
 dashboard_bp = Blueprint("dashboard", __name__)
@@ -113,4 +113,56 @@ def home():
         bmi=bmi,
         recent_meals=recent_meals,
         recent_workouts=recent_workouts,
+    )
+
+
+@dashboard_bp.route("/dashboard/progress")
+@login_required
+def progress():
+    """FR-15: Longitudinal progress trend charts (7, 30, or 90 days)."""
+    user = db.session.get(User, session["user_id"])
+    goal = user.get_active_goal()
+    days = request.args.get("days", 30, type=int)
+    if days not in (7, 30, 90):
+        days = 30
+
+    today = date.today()
+    start_date = today - timedelta(days=days - 1)
+    labels = [(start_date + timedelta(days=i)).isoformat() for i in range(days)]
+
+    meals = Meal.query.filter(Meal.user_id == user.id, Meal.log_date >= start_date).all()
+    cal_by_day = {}
+    for m in meals:
+        key = m.log_date.isoformat()
+        cal_by_day[key] = cal_by_day.get(key, 0) + m.compute_total_calories()
+    calories_series = [cal_by_day.get(d, 0) for d in labels]
+
+    workouts = Workout.query.filter(Workout.user_id == user.id, Workout.date >= start_date).all()
+    vol_by_day = {}
+    for w in workouts:
+        key = w.date.isoformat()
+        vol_by_day[key] = round(vol_by_day.get(key, 0.0) + w.total_volume(), 1)
+    volume_series = [vol_by_day.get(d, 0.0) for d in labels]
+
+    weight_logs = (
+        WeightLog.query.filter(WeightLog.user_id == user.id)
+        .order_by(WeightLog.recorded_at.asc())
+        .all()
+    )
+    weight_labels = [wl.recorded_at.date().isoformat() for wl in weight_logs if wl.recorded_at.date() >= start_date]
+    weight_values = [wl.weight_kg for wl in weight_logs if wl.recorded_at.date() >= start_date]
+
+    has_data = any(calories_series) or any(volume_series) or bool(weight_values)
+
+    return render_template(
+        "progress.html",
+        days=days,
+        labels=labels,
+        calories_series=calories_series,
+        volume_series=volume_series,
+        weight_labels=weight_labels,
+        weight_values=weight_values,
+        target_calories=goal.target_calories if goal else 2200,
+        target_weight=goal.target_weight if goal else None,
+        has_data=has_data,
     )

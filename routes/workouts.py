@@ -80,7 +80,43 @@ def index():
         .all()
     ]
 
-    history = Workout.query.filter_by(user_id=user_id).order_by(Workout.date.desc(), Workout.id.desc()).all()
+    # FR-07: Workout history filtering (date range, muscle group, exercise) + pagination
+    from_date_str = request.args.get("from_date", "").strip()
+    to_date_str = request.args.get("to_date", "").strip()
+    history_muscle = request.args.get("history_muscle", "").strip()
+    history_q = request.args.get("history_q", "").strip()
+    page = max(request.args.get("page", 1, type=int), 1)
+    per_page = 5
+
+    history_query = Workout.query.filter_by(user_id=user_id)
+    if from_date_str:
+        try:
+            history_query = history_query.filter(Workout.date >= date.fromisoformat(from_date_str))
+        except ValueError:
+            pass
+    if to_date_str:
+        try:
+            history_query = history_query.filter(Workout.date <= date.fromisoformat(to_date_str))
+        except ValueError:
+            pass
+    if history_muscle or history_q:
+        history_query = history_query.join(WorkoutEntry).join(Exercise)
+        if history_muscle:
+            history_query = history_query.filter(Exercise.muscle_group == history_muscle)
+        if history_q:
+            history_query = history_query.filter(Exercise.name.ilike(f"%{history_q}%"))
+        history_query = history_query.distinct()
+
+    total_history = history_query.count()
+    total_pages = max((total_history + per_page - 1) // per_page, 1)
+    page = min(page, total_pages)
+    history = (
+        history_query.order_by(Workout.date.desc(), Workout.id.desc())
+        .offset((page - 1) * per_page)
+        .limit(per_page)
+        .all()
+    )
+
     return render_template(
         "workouts.html",
         exercises=exercises,
@@ -90,7 +126,47 @@ def index():
         muscle=muscle,
         muscle_groups=muscle_groups,
         searching=searching,
+        from_date=from_date_str,
+        to_date=to_date_str,
+        history_muscle=history_muscle,
+        history_q=history_q,
+        page=page,
+        total_pages=total_pages,
     )
+
+
+@workouts_bp.route("/<int:workout_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_workout(workout_id):
+    """FR-06: Edit a previously logged workout session and its entries."""
+    workout = db.session.get(Workout, workout_id)
+    if not workout or workout.user_id != session["user_id"]:
+        flash("Access denied or workout not found.", "danger")
+        return redirect(url_for("workouts.index"))
+
+    if request.method == "POST":
+        workout.title = request.form.get("title", workout.title).strip() or workout.title
+        duration = request.form.get("duration_minutes", type=int)
+        if duration and duration > 0:
+            workout.duration_minutes = duration
+        workout.notes = request.form.get("notes", "").strip()
+
+        for entry in workout.entries:
+            new_sets = request.form.get(f"sets_{entry.id}", type=int)
+            new_reps = request.form.get(f"reps_{entry.id}", type=int)
+            new_weight = request.form.get(f"weight_{entry.id}", type=float)
+            if new_sets and new_sets > 0:
+                entry.sets = new_sets
+            if new_reps and new_reps > 0:
+                entry.reps = new_reps
+            if new_weight is not None and new_weight >= 0:
+                entry.weight_kg = new_weight
+
+        db.session.commit()
+        flash(f"Updated '{workout.title}' ({workout.total_volume()} kg volume).", "success")
+        return redirect(url_for("workouts.index"))
+
+    return render_template("workout_edit.html", workout=workout)
 
 
 @workouts_bp.route("/<int:workout_id>/delete", methods=["POST"])
