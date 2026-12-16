@@ -29,6 +29,7 @@ def create_app(config_name=None, test_config=None):
     from routes.admin import admin_bp
     from routes.tools import tools_bp
     from routes.wellness import wellness_bp
+    from routes.achievements import achievements_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
@@ -39,6 +40,7 @@ def create_app(config_name=None, test_config=None):
     app.register_blueprint(admin_bp)
     app.register_blueprint(tools_bp)
     app.register_blueprint(wellness_bp)
+    app.register_blueprint(achievements_bp)
 
     @app.context_processor
     def inject_current_user():
