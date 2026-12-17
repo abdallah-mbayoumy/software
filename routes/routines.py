@@ -1,4 +1,5 @@
 """Routines controller (FR-17): custom ordered workout templates, public/private toggle, and ownership-checked deletion."""
+"""Routines controller (FR-17): custom ordered workout templates, public/private toggle, and ownership-checked deletion."""
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from models import db, Exercise
 from routes import login_required
