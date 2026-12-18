@@ -1,3 +1,5 @@
+"""Achievements controller (FR-24): computes per-exercise Personal Records (PRs) and unlocks milestone badges via repositories."""
+"""Achievements controller (FR-24): computes per-exercise Personal Records (PRs) and unlocks milestone badges via repositories."""
 from flask import Blueprint, render_template, session
 from routes import login_required
 from repositories import WorkoutRepository, RoutineRepository, WellnessRepository
